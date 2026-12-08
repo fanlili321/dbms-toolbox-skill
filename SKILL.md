@@ -25,6 +25,12 @@ description: 螺丝钉数据工具箱（dbms.yhlsd.com）开放接口取数—�
 5. **其他任何 Wind 数据**（个股财务/股东/事件、公告新闻、债券、宏观 EDB、基金、指数 K 线与基本面、跨标的计算）→ `POST /wind/call`（`dbms_api.py wind <serverType> <toolName> '<参数JSON>'`）。
    - serverType：`stock_data` / `fund_data` / `index_data` / `bond_data` / `financial_docs` / `economic_data` / `analytics_data`。
    - toolName 和参数**按 `~/.claude/skills/wind-mcp-skill/references/<领域>.md` 契约填**（只读契约，不运行那个 CLI）。返回的 `result` 与直连 Wind 相同（`{'data': {columns, rows}, 'error': null}`）。
+   - **宏观 EDB（`economic_data`）**：2026-12-08 党振铭修复后，用两个标准工具：
+     - 找指标代码：`search_economic_indicator`，参数 `{"question": "美国10年期国债实际收益率"}`，返回 code、name、频率、起止日期。
+     - 取数值：`query_economic_indicator_data`，参数 `{"question": "G0005428", "beginDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD"}`，或改传整数 `"observation": 10`（二选一）。返回 `metrics[].date / value`。
+     - 常用代码：美国 10 年期 TIPS 实际收益率 = `G0005428`（日频，美国财政部）。
+     - 旧工具 `natural_language_get_edb_data` 仍兼容，但优先用上面两个。
+     - 现在参数错误会直接报错，不再静默返回 null；若仍拿到 null，先用「中国GDP」试一次，也是空就是通道问题，告诉用户并改用截图或「PPT数据提需」。
    - 行情/K 线/价格指标一律用专项工具，标的多就拆成多次；`analytics_data` 只做跨标的聚合，不当批量入口（更耗积分）。
 
 ## 常用命令
